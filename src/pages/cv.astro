@@ -1,9 +1,21 @@
 ---
+// The full CV, made from the Word file by tools/cv/build-cv.mjs (see that file to update it).
 import Base from '../layouts/Base.astro';
+import cvHtml from '../data/cv.html?raw';
+import meta from '../data/cv-meta.json';
+import '../styles/cv.css';
+const updated = new Date(meta.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-<Base title={"Curriculum Vitae | Luc Nijs"} description={"The curriculum vitae of Luc Nijs, Associate Professor in Early Childhood Music Education at the University of Luxembourg."} slug="cv" heading={"Curriculum vitae"}>
-<section style="padding:40px 16px 10px"><div class="inner" style="max-width:980px">
-<div class="b" style="margin-left:32.24%;width:35.00%"><a class="btn" href="/cv-at-a-glance" style="min-height:40px">CV at a glance... numbers &amp; graphs</a></div>
-<div class="b" style="margin-left:2.96%;width:93.98%;margin-top:32px"><iframe class="embed" src="/embeds/cv-booklet.html" title="cv-booklet" style="height:763px" loading="lazy"></iframe></div>
+<Base title={"Curriculum Vitae | Luc Nijs"} description={"The full curriculum vitae of Luc Nijs, Associate Professor of Early Childhood Music Education at the University of Luxembourg: education, research, teaching, publications and grants."} slug="cv">
+<section style="padding:47px 16px 60px"><div class="inner cv-page">
+<div class="b"><div class="rt"><h1 class="fs-28 c-27223e ta-center">CURRICULUM VITAE</h1></div></div>
+<div class="cv-rule"><hr></div>
+<p class="cv-sub">Prof. dr. Luc Nijs · last updated {updated}</p>
+<div class="cv-actions">
+<a class="btn" href="/files/Luc_Nijs_CV.pdf" download="Luc_Nijs_CV.pdf">DOWNLOAD CV (PDF)</a>
+<a class="btn" href="/cv-at-a-glance">CV AT A GLANCE</a>
+</div>
+<div class="cv" set:html={cvHtml} />
+<p class="cv-top"><a href="#top">Back to top ↑</a></p>
 </div></section>
 </Base>

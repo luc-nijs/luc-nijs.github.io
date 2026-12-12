@@ -63,15 +63,15 @@
 
   <div class="card">
     <h2>Publications per year</h2>
-    <div class="sub">85 publications since 2008, including a monograph (2024)</div>
+    <div class="sub" id="pubs-sub"></div>
     <div class="legend"><span><i style="background:var(--s1)"></i>First author</span><span><i style="background:var(--s2)"></i>Co-author</span></div>
     <div id="pubs"></div>
   </div>
 
   <div class="card">
     <h2>Talks per year</h2>
-    <div class="sub">105 invited lectures &amp; workshops and 45 conference presentations</div>
-    <div class="legend"><span><i style="background:var(--s1)"></i>Invited lectures &amp; workshops</span><span><i style="background:var(--s2)"></i>Conference presentations</span></div>
+    <div class="sub" id="talks-sub"></div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>Invited lectures, keynotes &amp; workshops</span><span><i style="background:var(--s2)"></i>Conference presentations</span></div>
     <div id="talks"></div>
   </div>
 
@@ -96,10 +96,18 @@
     </div>
   </div>
 
-  <footer>Based on the curriculum vitae of October 2026</footer>
+  <footer id="cv-source"></footer>
 </div>
 
 <script>
+/* CV-COUNTS:start — filled in from the publications and lectures sheets when the site is built */
+const CV = {};
+/* CV-COUNTS:end */
+const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+const span = (...objs) => { const ys = objs.flatMap(o => Object.keys(o).map(Number)); return [Math.min(...ys), Math.max(...ys)]; };
+document.getElementById('pubs-sub').textContent = `${CV.pubTotal} publications since ${span(CV.first, CV.co)[0]}, first author and co-author per year`;
+document.getElementById('talks-sub').textContent = `${sum(CV.inv)} invited lectures, keynotes & workshops and ${sum(CV.conf)} conference presentations`;
+document.getElementById('cv-source').textContent = `Based on the curriculum vitae of ${CV.month}`;
 const NS = 'http://www.w3.org/2000/svg';
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag);
@@ -121,9 +129,9 @@ function bindTip(target, host, html) {
 
 /* ---------- stat tiles ---------- */
 [
-  ['85', 'publications'],
-  ['30', 'articles in peer-reviewed international journals'],
-  ['150', 'invited lectures &amp; conference talks'],
+  [CV.pubTotal, 'publications'],
+  [CV.peer, 'journal articles'],
+  [sum(CV.inv) + sum(CV.conf), 'invited lectures &amp; conference talks'],
   ['8', 'funded research projects'],
   ['8', 'PhDs as promotor or co-promotor'],
   ['15', 'PhD examination committees'],
@@ -170,14 +178,12 @@ function stacked(id, years, a, b, nameA, nameB) {
 const Y = (s, e) => Array.from({length:e - s + 1}, (_, i) => s + i);
 
 const DRAW = [];
-const pubYears = Y(2008, 2026);
-const first = {2008:1,2009:1,2010:3,2011:1,2012:2,2013:4,2014:1,2015:1,2016:2,2017:4,2018:2,2019:2,2020:2,2021:3,2023:1,2024:4,2025:1,2026:1};
-const co    = {2009:1,2010:1,2012:2,2013:1,2014:1,2015:1,2016:3,2017:4,2019:2,2020:6,2021:2,2022:6,2023:5,2024:6,2025:2,2026:5};
+const pubYears = Y(...span(CV.first, CV.co));
+const first = CV.first, co = CV.co;
 DRAW.push(() => stacked('pubs', pubYears, pubYears.map(y => first[y]||0), pubYears.map(y => co[y]||0), 'First author', 'Co-author'));
 
-const talkYears = Y(2009, 2026);
-const inv  = {2013:6,2014:4,2015:5,2016:4,2017:7,2018:5,2019:6,2020:8,2021:6,2022:13,2023:7,2024:18,2025:11,2026:5};
-const conf = {2009:1,2010:3,2011:1,2012:1,2013:2,2014:2,2015:2,2016:2,2017:2,2018:6,2019:5,2020:3,2021:3,2022:2,2023:3,2024:4,2025:2,2026:1};
+const talkYears = Y(...span(CV.inv, CV.conf));
+const inv = CV.inv, conf = CV.conf;
 DRAW.push(() => stacked('talks', talkYears, talkYears.map(y => inv[y]||0), talkYears.map(y => conf[y]||0), 'Invited', 'Conference'));
 
 /* ---------- career timeline ---------- */

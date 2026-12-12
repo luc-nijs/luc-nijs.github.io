@@ -1,0 +1,7 @@
+{
+  "name": "cv-builder",
+  "private": true,
+  "type": "module",
+  "description": "Turns the Word CV into the /cv web page and the downloadable PDF. Run: node tools/cv/build-cv.mjs <path to CV .docx>",
+  "dependencies": { "mammoth": "^1.8.0", "cheerio": "^1.0.0" }
+}
