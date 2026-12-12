@@ -22,12 +22,12 @@ import * as cheerio from 'cheerio';
 
 let docx = process.argv[2];
 if (!docx) { console.error('Usage: node tools/cv/build-cv.mjs <CV.docx or folder>'); process.exit(1); }
-// A folder: take the newest Word file (by the date at the start of its name, else by save date).
+// A folder: take the newest dated CV file in it.
 if (statSync(docx).isDirectory()) {
-  const files = readdirSync(docx).filter((f) => f.toLowerCase().endsWith('.docx') && !f.startsWith('~$'))
-    .map((f) => path.join(docx, f))
-    .sort((a, b) => path.basename(b).localeCompare(path.basename(a)) || statSync(b).mtimeMs - statSync(a).mtimeMs);
-  if (!files.length) { console.error(`No Word file in ${docx}`); process.exit(1); }
+  // Only CV files named with their date first, like 20261110_NIJS_CV.docx; newest date wins.
+  const files = readdirSync(docx).filter((f) => /^\d{8}.*cv.*\.docx$/i.test(f) && !f.startsWith('~$'))
+    .sort((a, b) => b.localeCompare(a)).map((f) => path.join(docx, f));
+  if (!files.length) { console.error(`No Word file named like 20261110_NIJS_CV.docx in ${docx}`); process.exit(1); }
   docx = files[0];
 }
 console.log(`Using ${path.basename(docx)}`);
@@ -43,6 +43,8 @@ const PARTS = ['ACADEMIC', 'EDUCATIONAL', 'ON STAGE', 'DIPLOMAS'];
 const GROUPS = [/^Guidance of BA\/MA students/i];
 // Left out of the web page and the PDF.
 const HIDE = [/Mobile:\s*[+\d][\d\s()+-]*\s*-\s*/i];
+// Website lines left out of Personal details (a paragraph holding only this address).
+const HIDE_SITES = ['www.musicpaintmachine.be', 'www.kimupe.education', 'www.embodiedmusicpedagogy.org'];
 
 const { value: raw } = await mammoth.convertToHtml({ path: docx }, {
   ignoreEmptyParagraphs: true,
@@ -126,6 +128,10 @@ $('[data-bm]').removeAttr('data-bm');
 // Text fixes: tabs, hidden details, bare web addresses become links.
 let html = $('#cv').html().replace(/\t+/g, ' ').replace(/\u200B/g, '');
 for (const re of HIDE) html = html.replace(re, '');
+// Links that Word shows as an arrow (➛) get a small link icon instead.
+const LINK_ICON = '<svg class="cv-link-icon" viewBox="0 0 24 24" width="15" height="15" role="img" aria-label="link"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+html = html.replace(/(<a [^>]*>)\s*[\u2190-\u21ff\u2794-\u27bf]\s*(<\/a>)/g, `$1${LINK_ICON}$2`);
+for (const site of HIDE_SITES) html = html.replace(new RegExp(`<p>(?:<a [^>]*>)?${site.replace(/\./g, '\\.')}(?:</a>)?\\s*</p>`, 'g'), '');
 const $$ = cheerio.load(`<div id="cv">${html}</div>`, null, false);
 $$('#cv p, #cv li, #cv .cv-what').contents().each((_, node) => {
   if (node.type !== 'text' || $$(node).closest('a').length) return;
