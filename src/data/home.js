@@ -1,8 +1,8 @@
 export const nav = [
   ['About', '/aboutlucnijs'],
   ['Publications', '/lucnijspublications'],
-  ['Lectures', '/lucnijslectures'],
   ['Research', '/lucnijsresearch', [['Funded', '/funded']]],
+  ['Outreach', '/lucnijslectures'],
   ['PhD students', '/phd-students'],
   ['Teaching', '/lucnijsteaching'],
   ['Agenda', '/agenda'],
