@@ -125,6 +125,16 @@ $('#cv').children().each((_, el) => {
 });
 $('[data-bm]').removeAttr('data-bm');
 
+// Institution names (a line that starts in bold) in Current affiliations and under
+// Academic > Affiliations get their own colour (class cv-inst).
+let instArea = false;
+$('#cv').children().each((_, el) => {
+  const t = text(el);
+  if (el.tagName === 'h2') instArea = /^current affiliations$/i.test(t);
+  else if (el.tagName === 'h3' || el.tagName === 'h4') instArea = /^affiliations$/i.test(t);
+  else if (instArea && el.tagName === 'p' && $(el).children().first().is('strong') && $(el).html().trim().startsWith('<strong>')) $(el).addClass('cv-inst');
+});
+
 // Text fixes: tabs, hidden details, bare web addresses become links.
 let html = $('#cv').html().replace(/\t+/g, ' ').replace(/\u200B/g, '');
 for (const re of HIDE) html = html.replace(re, '');

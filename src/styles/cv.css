@@ -47,3 +47,9 @@
 
 /* Small link icon where Word had an arrow as link text */
 .cv .cv-link-icon { vertical-align: -2px; margin-left: 2px; }
+
+/* Institution names in Current affiliations and Academic > Affiliations */
+.cv-inst > strong, .cv-inst > strong em { color: var(--accent); }
+.cv .cv-inst { margin-top: 12px; }
+.cv .cv-inst + .cv-inst { margin-top: 0; }
+.cv h2 + .cv-inst, .cv h4 + .cv-inst { margin-top: 0; }
