@@ -105,10 +105,13 @@ $('#cv').children().each((_, el) => {
   const onlyBold = kids.length && kids.length === $(p).children('strong').length && $(p).find('strong').text().trim() === $(p).text().trim();
   const boldItalic = onlyBold && $(p).find('strong > em').text().trim() === $(p).text().trim();
   const bookmarked = $(p).attr('data-bm') === '1';
-  const caps = isCaps(t) && t.split(' ').length <= 6;
+  // A title in capitals, possibly followed by a note in brackets: "UNIVERSITIES (Conservatoires)".
+  const [, capsPart, note = ''] = t.match(/^(.*?)(\s*\([^()]*\))?$/);
+  // (Only inside a group, so the ADDITIONAL STUDIES (...) lines under Education stay as they are.)
+  const caps = isCaps(capsPart) && capsPart.split(' ').length <= 6 && (!note || inGroup);
   if (MAIN.includes(t.toUpperCase()) && (onlyBold || isCaps(t))) { $(p).replaceWith(`<h2>${t}</h2>`); lastWasGroup = inGroup = false; return; }
   if (caps && PARTS.includes(t.toUpperCase())) { $(p).replaceWith(`<h3>${t.charAt(0) + t.slice(1).toLowerCase()}</h3>`); lastWasGroup = inGroup = false; return; }
-  if (caps) { $(p).replaceWith(`<h5>${t.length <= 4 ? t : t.charAt(0) + t.slice(1).toLowerCase()}</h5>`); lastWasGroup = false; return; }
+  if (caps) { $(p).replaceWith(`<h5>${capsPart.length <= 4 ? capsPart : capsPart.charAt(0) + capsPart.slice(1).toLowerCase()}${note}</h5>`); lastWasGroup = false; return; }
   if (onlyBold && /^\d{4}$/.test(t)) { $(p).replaceWith(`<h5 class="cv-yearhead">${t}</h5>`); lastWasGroup = false; return; }
   if (boldItalic && t.length < 70 && !wasBold) {
     const named = GROUPS.some((re) => re.test(t));
